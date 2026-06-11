@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name — Video Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --off-white: #f2f0eb;
+      --accent: #e8ff47;
+      --accent-dark: #c9e000;
+      --muted: #666;
+      --card-bg: #141414;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 4vw;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--off-white);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    nav ul a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.875rem;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--off-white); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: var(--black) !important;
+      padding: 0.45rem 1.1rem;
+      border-radius: 100px;
+      font-weight: 500;
+      font-size: 0.875rem !important;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--accent-dark) !important; color: var(--black) !important; }
+
+    /* ── HERO ── */
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 4vw 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-reel-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0.85) 75%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 60px,
+          rgba(255,255,255,0.012) 60px,
+          rgba(255,255,255,0.012) 61px
+        );
+      z-index: 0;
+    }
+
+    /* filmstrip accent */
+    .filmstrip {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent) 0, var(--accent) 28px,
+        transparent 28px, transparent 36px
+      );
+      opacity: 0.7;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3rem, 8vw, 7.5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      max-width: 480px;
+      color: rgba(242,240,235,0.6);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--black);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+      padding: 0.85rem 2rem;
+      border-radius: 100px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--off-white);
+      font-size: 0.9rem;
+      text-decoration: none;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid rgba(242,240,235,0.3);
+      transition: border-color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--off-white); }
+
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 3rem;
+      margin-top: 5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 6rem 4vw;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-label::after {
+      content: '';
+      display: block;
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 1rem;
+    }
+
+    /* ── WORK GRID ── */
+    #work { background: #0d0d0d; }
+
+    .work-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .filter-tab {
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .filter-tab:hover, .filter-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232,255,71,0.06);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .work-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: transform 0.25s, border-color 0.25s;
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
+    }
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232,255,71,0.25);
+    }
+
+    .work-thumb {
+      aspect-ratio: 16/9;
+      position: relative;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* colorful gradient placeholders for each card */
+    .grad-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+    .grad-2 { background: linear-gradient(135deg, #2d1b0e 0%, #4a2c1a 50%, #6b3a24 100%); }
+    .grad-3 { background: linear-gradient(135deg, #0d1f0d 0%, #1a3a1a 50%, #2d5a2d 100%); }
+    .grad-4 { background: linear-gradient(135deg, #1f0d1f 0%, #3a1a3a 50%, #5a2d5a 100%); }
+    .grad-5 { background: linear-gradient(135deg, #1f1a0d 0%, #3a3418 50%, #5a4f22 100%); }
+    .grad-6 { background: linear-gradient(135deg, #0d1a1f 0%, #183040 50%, #224a5a 100%); }
+
+    .play-icon {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: rgba(232,255,71,0.15);
+      border: 1.5px solid rgba(232,255,71,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .work-card:hover .play-icon { background: rgba(232,255,71,0.25); }
+
+    .play-icon svg { margin-left: 4px; }
+
+    .work-card-body { padding: 1.1rem 1.25rem 1.25rem; }
+
+    .work-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .work-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--off-white);
+      margin-bottom: 0.35rem;
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 3rem;
+    }
+
+    .service-item {
+      background: var(--card-bg);
+      padding: 2rem;
+      transition: background 0.2s;
+    }
+    .service-item:hover { background: #1a1a1a; }
+
+    .service-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: rgba(232,255,71,0.1);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .service-icon svg { color: var(--accent); }
+
+    .service-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+
+    .service-desc {
+      font-size: 0.875rem;
+      color: rgba(242,240,235,0.55);
+      line-height: 1.65;
+    }
+
+    /* ── PROCESS ── */
+    #process { background: #0d0d0d; }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .process-step { position: relative; }
+
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      color: rgba(232,255,71,0.12);
+      line-height: 1;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.04em;
+    }
+
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-desc {
+      font-size: 0.85rem;
+      color: rgba(242,240,235,0.5);
+      line-height: 1.6;
+    }
+
+    /* ── ABOUT ── */
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .about-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+    .about-visual {
+      aspect-ratio: 4/5;
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-visual-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #161616 0%, #1c1c1c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+    }
+
+    .avatar-ring {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 2px solid rgba(232,255,71,0.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .avatar-ring svg { color: rgba(232,255,71,0.5); }
+
+    .about-text p {
+      color: rgba(242,240,235,0.65);
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.75rem;
+    }
+
+    .skill-tag {
+      padding: 0.35rem 0.85rem;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: rgba(242,240,235,0.6);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--off-white);
+      color: var(--black);
+    }
+
+    #contact .section-label { color: #333; }
+    #contact .section-label::after { background: #333; opacity: 0.3; }
+
+    #contact h2 { color: var(--black); }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+    .contact-sub {
+      color: rgba(10,10,10,0.55);
+      line-height: 1.7;
+      margin: 1rem 0 2rem;
+    }
+
+    .contact-links { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--black);
+      text-decoration: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .contact-link:hover { opacity: 1; }
+
+    .contact-link-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--black);
+      flex-shrink: 0;
+    }
+
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(10,10,10,0.2);
+      padding: 0.75rem 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--black);
+      outline: none;
+      resize: none;
+      transition: border-color 0.2s;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: rgba(10,10,10,0.35); }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus { border-color: var(--black); }
+
+    .btn-dark {
+      align-self: flex-start;
+      background: var(--black);
+      color: var(--off-white);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: 0.85rem 2rem;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-dark:hover { opacity: 0.8; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 2rem 4vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--off-white); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-header { flex-direction: column; align-items: flex-start; }
+      .services-grid { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: clamp(2.5rem, 12vw, 4rem); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="logo">YOUR<span>.</span>NAME</a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact" class="nav-cta">Hire me</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <div class="filmstrip"></div>
+    <div class="hero-reel-bg"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Video Editor — Available for hire</p>
+      <h1>Frames that<br>make people<br><em>stop scrolling.</em></h1>
+      <p class="hero-sub">
+        I edit YouTube content and commercial campaigns that hold attention,
+        build brands, and convert viewers into fans.
+      </p>
+      <div class="hero-actions">
+        <a href="#work" class="btn-primary">View my work</a>
+        <a href="#contact" class="btn-secondary">
+          Let's talk
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Projects delivered</div>
+      </div>
+      <div>
+        <div class="stat-num">3M+</div>
+        <div class="stat-label">Views generated</div>
+      </div>
+      <div>
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Happy clients</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="work-header">
+      <div>
+        <div class="section-label">Selected work</div>
+        <h2>Recent projects</h2>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterWork(this, 'all')">All</button>
+        <button class="filter-tab" onclick="filterWork(this, 'youtube')">YouTube</button>
+        <button class="filter-tab" onclick="filterWork(this, 'commercial')">Commercial</button>
+      </div>
+    </div>
+
+    <div class="work-grid" id="workGrid">
+
+      <a href="#" class="work-card" data-cat="youtube">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-1">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">YouTube</div>
+          <div class="work-title">Travel vlog — Tokyo in 72 hours</div>
+          <div class="work-meta">1.2M views &nbsp;·&nbsp; 18 min cut</div>
+        </div>
+      </a>
+
+      <a href="#" class="work-card" data-cat="commercial">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-2">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">Commercial</div>
+          <div class="work-title">Product launch — skincare brand</div>
+          <div class="work-meta">Client: BeautyX &nbsp;·&nbsp; :30 spot</div>
+        </div>
+      </a>
+
+      <a href="#" class="work-card" data-cat="youtube">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-3">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">YouTube</div>
+          <div class="work-title">Documentary short — local artist</div>
+          <div class="work-meta">640K views &nbsp;·&nbsp; 22 min cut</div>
+        </div>
+      </a>
+
+      <a href="#" class="work-card" data-cat="commercial">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-4">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">Commercial</div>
+          <div class="work-title">Brand identity film — tech startup</div>
+          <div class="work-meta">Client: NovaTech &nbsp;·&nbsp; 2 min brand film</div>
+        </div>
+      </a>
+
+      <a href="#" class="work-card" data-cat="youtube">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-5">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">YouTube</div>
+          <div class="work-title">Tech review — long form deep dive</div>
+          <div class="work-meta">980K views &nbsp;·&nbsp; 35 min cut</div>
+        </div>
+      </a>
+
+      <a href="#" class="work-card" data-cat="commercial">
+        <div class="work-thumb">
+          <div class="thumb-placeholder grad-6">
+            <div class="play-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#e8ff47"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="work-card-body">
+          <div class="work-tag">Commercial</div>
+          <div class="work-title">Social campaign — food delivery app</div>
+          <div class="work-meta">Client: QuickEats &nbsp;·&nbsp; 6-ad series</div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-label">What I do</div>
+    <h2>Services</h2>
+    <div class="services-grid">
+
+      <div class="service-item">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </div>
+        <div class="service-title">YouTube editing</div>
+        <div class="service-desc">Long-form content that keeps watch-time high — pacing, chapter flow, b-roll, graphics, and subtitles all included.</div>
+      </div>
+
+      <div class="service-item">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+        </div>
+        <div class="service-title">Commercial spots</div>
+        <div class="service-desc">15s, 30s, and 60s ad cuts optimised for broadcast, YouTube pre-roll, and social placements.</div>
+      </div>
+
+      <div class="service-item">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        </div>
+        <div class="service-title">Motion graphics</div>
+        <div class="service-desc">Lower thirds, title cards, animated logos, and custom transitions that match your brand identity.</div>
+      </div>
+
+      <div class="service-item">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        </div>
+        <div class="service-title">Shorts &amp; Reels</div>
+        <div class="service-desc">Vertical-first cuts from long-form content, or standalone short-form edits built for TikTok and Instagram.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="section-label">How it works</div>
+    <h2>Simple process,<br>no surprises</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-title">Brief &amp; assets</div>
+        <div class="step-desc">You share your footage, references, and goals. I ask the right questions upfront.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-title">First cut</div>
+        <div class="step-desc">Rough edit delivered within 48–72 hours so you can see the shape early.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-title">Revisions</div>
+        <div class="step-desc">Two rounds of feedback included. I turn around changes fast — usually same day.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-title">Final delivery</div>
+        <div class="step-desc">Export in all formats you need — 4K, web, vertical. Project files available on request.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-inner">
+      <div class="about-visual">
+        <div class="about-visual-inner">
+          <div class="avatar-ring">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <span>Add your photo here</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <div class="section-label">About me</div>
+        <h2>Obsessed with<br>the edit.</h2>
+        <p>
+          I'm a freelance video editor with X years of experience working with
+          YouTube creators and commercial brands. I got into editing because
+          I believe a great cut can change how someone feels in under a second.
+        </p>
+        <p>
+          I work with Premiere Pro, After Effects, and DaVinci Resolve.
+          I'm comfortable with fast turnarounds and communicate clearly throughout every project.
+        </p>
+        <div class="skills-list">
+          <span class="skill-tag">Premiere Pro</span>
+          <span class="skill-tag">After Effects</span>
+          <span class="skill-tag">DaVinci Resolve</span>
+          <span class="skill-tag">Color grading</span>
+          <span class="skill-tag">Sound design</span>
+          <span class="skill-tag">Motion graphics</span>
+          <span class="skill-tag">Subtitles &amp; captions</span>
+          <span class="skill-tag">Thumbnail input</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div>
+        <div class="section-label">Get in touch</div>
+        <h2>Let's make<br>something great.</h2>
+        <p class="contact-sub">
+          Available for new projects. I typically respond within 24 hours.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:you@email.com" class="contact-link">
+            <span class="contact-link-dot"></span>
+            you@email.com
+          </a>
+          <a href="https://youtube.com/@yourhandle" class="contact-link" target="_blank" rel="noopener">
+            <span class="contact-link-dot"></span>
+            YouTube — @yourhandle
+          </a>
+          <a href="https://instagram.com/yourhandle" class="contact-link" target="_blank" rel="noopener">
+            <span class="contact-link-dot"></span>
+            Instagram — @yourhandle
+          </a>
+          <a href="https://linkedin.com/in/yourname" class="contact-link" target="_blank" rel="noopener">
+            <span class="contact-link-dot"></span>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+      <form class="contact-form" onsubmit="handleSubmit(event)">
+        <input type="text" placeholder="Your name" required />
+        <input type="email" placeholder="Email address" required />
+        <input type="text" placeholder="Project type (YouTube / Commercial / Other)" />
+        <textarea placeholder="Tell me about your project" rows="4"></textarea>
+        <button type="submit" class="btn-dark">Send message →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 Your Name. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function filterWork(btn, cat) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.work-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.textContent = 'Message sent ✓';
+      btn.style.opacity = '0.6';
+      btn.disabled = true;
+    }
+  </script>
+
+</body>
+</html>
